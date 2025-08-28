@@ -1,6 +1,8 @@
 CC=gcc
 CFLAGS=-Wall -g
 
+.PHONY: clean
+
 build/main: build/main.o
 	$(CC) $^ -o $@
 
