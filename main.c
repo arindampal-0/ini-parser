@@ -1,25 +1,54 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 #include <ctype.h>
 
 int main(int argc, char* argv[])
 {
-    printf("State Machine String Parser!\n");
+    // printf("State Machine String Parser!\n");
 
-    char* input_file_content = 
-    "; last modified 1 April 2001 by John Doe\n"
-    "[owner]\n"
-    "name = John Doe\n"
-    "organization = Acme Widgets Inc.\n"
-    "\n"
-    "[database]\n"
-    "; use IP address in case network name resolution is not working\n"
-    "server = 192.0.2.62\n"
-    "port = 143\n"
-    "file = \"payroll.dat\"\n";
+    if (argc != 2)
+    {
+        fprintf(stderr, "Usage: ./main [filename]");
+        exit(1);
+    }
+
+    errno = 0;
+    FILE* file = fopen(argv[1], "r");
+    if (file == NULL)
+    {
+        fprintf(stderr, "Could not open the file \"%s\"\n", argv[1]);
+        fprintf(stderr, "ERROR: %s\n", strerror(errno));
+        exit(2);
+    }
+
+    fseek(file, 0, SEEK_END);
+    long length = ftell(file);
+
+    errno = 0;
+    char* buffer = (char*)malloc(sizeof(char) * (length + 20));
+    if (buffer == NULL)
+    {
+        fprintf(stderr, "Memory allocation failed!\n");
+        fprintf(stderr, "ERROR: %s\n", strerror(errno));
+        exit(3);
+    }
+    buffer[0] = 0;
+
+    fseek(file, 0, SEEK_SET);
+
+    errno = 0;
+    size_t read_bytes = fread(buffer, sizeof(char), length, file);
+    // if (read_bytes != length)
+    // {
+    //     fprintf(stderr, "Error reading file contents. Read %zu bytes, should read %ld bytes.\n", read_bytes, length);
+    //     fprintf(stderr, "ERROR: %s\n", strerror(errno));
+    //     exit(4);
+    // }
 
     printf("=== INPUT FILE ===\n");
-    printf("%s\n", input_file_content);
+    printf("%s\n", buffer);
     printf("=== PARSED FILE ===\n");
 
     int state = 0;
@@ -40,7 +69,7 @@ int main(int argc, char* argv[])
     int value_started = 0;
 
     char* ch;
-    for(ch = input_file_content; *ch != 0; ch++)
+    for(ch = buffer; *ch != 0; ch++)
     {
         // Check for what contains the new line
         if (state == 0)
